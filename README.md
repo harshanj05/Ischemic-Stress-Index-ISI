@@ -32,28 +32,10 @@ flowchart TD
  H --> L[LittleFS history]
 ```
 
-## 4. Mathematical framework
-Let $\operatorname{clip}(x)=\min(1,\max(0,x))$. The supplied firmware uses the following heuristic normalization anchors:
+## 4. Proposed ISI framework
+The proposed framework integrates PPG-derived heart rate, pulse interval variability, estimated oxygen saturation and heart rate recovery into an experimental composite physiological stress indicator. State-dependent processing distinguishes rest and recovery conditions. LF/HF is estimated and displayed separately.
 
-$$n_{HR}=\operatorname{clip}\left(\frac{HR-75}{45}\right)$$
-$$n_{SDNN}=\operatorname{clip}\left(\frac{40-SDNN}{25}\right)$$
-$$n_{SpO_2}=\operatorname{clip}\left(\frac{98-SpO_2}{8}\right)$$
-$$n_{Rec}=\operatorname{clip}\left(\frac{12-HRR_1}{12}\right)$$
-
-The recovery term is zero in rest mode. Recovery mode is selected when the mean of available HR windows in the first 30 seconds exceeds 100 bpm.
-
-$$ISI=100(w_1n_{HR}+w_2n_{SDNN}+w_3n_{SpO_2}+w_4n_{Rec})$$
-
-| Mode | HR | SDNN | SpO₂ | Recovery |
-|---|---:|---:|---:|---:|
-| Rest | 0.30 | 0.35 | 0.35 | 0.00 |
-| Recovery | 0.15 | 0.20 | 0.15 | 0.50 |
-
-![Feature weights](assets/feature_weights.png)
-
-*Figure 1. State-dependent firmware weights; design parameters, not learned clinical coefficients.*
-
-LF/HF is estimated and displayed separately; it does not contribute to the ISI formula. The normalization anchors and mode threshold are engineering choices requiring validation.
+The system performs local signal processing on the ESP32 and presents assessment outputs through an OLED display and a self-hosted dashboard. The internal scoring formulation is not presented in this overview.
 
 ## 5. Hardware implementation and dashboard
 
@@ -63,11 +45,11 @@ The CARDIOTECH research prototype integrates an optical sensing platform, embedd
   <img src="assets/prototype.jpg" width="320" alt="CARDIOTECH physical prototype">
 </p>
 
-*Figure 2. Physical research prototype enclosure.*
+*Figure 1. Physical research prototype enclosure.*
 
 ![Embedded dashboard](assets/dashboard_overview.jpg)
 
-*Figure 3. Local dashboard showing the reported prototype outputs.*
+*Figure 2. Local dashboard showing the reported prototype outputs.*
 
 | OLED score | Physiological parameters |
 | :---: | :---: |
@@ -78,7 +60,7 @@ The CARDIOTECH research prototype integrates an optical sensing platform, embedd
 
 ![Historical dashboard](assets/dashboard_history.jpg)
 
-*Figure 4. Historical assessment visualization.*
+*Figure 3. Historical assessment visualization.*
 
 ### Demonstration record (4 December 2026)
 
@@ -127,10 +109,10 @@ The project report describes 72 real-time recordings and additional PhysioNet ev
 
 ![Reported scenario scores](assets/scenario_results.png)
 
-*Figure 5. Scenario-level values transcribed from Table 9.1 of the project report. These are not population means or independently reproduced measurements.*
+*Figure 4. Scenario-level values transcribed from Table 9.1 of the project report. These are not population means or independently reproduced measurements.*
 
 ## 8. Discussion
-The reported scenarios show higher composite scores when selected features deviate from the normalization anchors. The post-exertion scenario has the largest reported score. This behavior is consistent with the weighted design but does not demonstrate diagnostic discrimination. The recovery score rounds to 30.0 from 29.975, so threshold classification should use unrounded values consistently. The report labels the recovery scenario as recovery mode despite its listed HR of 93 bpm; the firmware uses early-window HR, not necessarily the reported aggregate HR. The exact recording is needed to verify mode selection.
+The reported scenarios show variation in composite scores across physiological conditions, with the largest reported score in the post-exertion scenario. These observations illustrate the behavior of the prototype but do not establish diagnostic discrimination. Verification of mode selection and repeatability requires access to the original recordings.
 
 The December dashboard and OLED demonstrate matching displayed outputs within rounding. They do not establish accuracy against a reference instrument. The historical screenshot illustrates the interface, not a validated longitudinal trend.
 
